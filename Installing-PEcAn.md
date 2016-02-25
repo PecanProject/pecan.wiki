@@ -269,6 +269,39 @@ These are netcdf files containing monthly averages of lots of variables.
 
 The lnd_in file in the run directory can be modified to change the output file frequency and variables.
 
+### CLM 4.6 Development branch
+This version of CLM is under development, but should work just the same as CLM 4.5. 
+
+#### CLM setup
+Once the CLM repository is downloaded you must first set up a case. Navigate to the scripts directory and run
+```
+./create_newcase -case path/to/case_name -compset I1850CLM45BGC -res f45_g37 -mach userdefined
+```
+*path/to/case_name* can be any path and name you would like it to be.
+
+#### Configuring Machine settings
+Next you need to configure machine settings. Go to ```path/to/case_name``` and run ```./cesm_setup```. A list of xml variables that need to be defined will be returned:
+```
+ERROR: must set xml variable OS to generate Macros file
+ERROR: must set xml variable MPILIB to build the model
+ERROR: must set xml variable RUNDIR to build the model
+ERROR: must set xml variable DIN_LOC_ROOT to build the model
+ERROR: must set xml variable COMPILER to build the model
+ERROR: must set xml variable EXEROOT to build the model
+ERROR: must set xml variable MAX_TASKS_PER_NODE to build the model
+```
+To define them correctly use the ```xmlchange`` script.
+```
+./xmlchange -file env_build.xml -id OS -val (LINUX,Darwin,CNL,AIX,BGL,BGP)
+./xmlchange -file env_build.xml -id MPILIB -val (openmpi, mpich, ibm, mpi-serial)
+./xmlchange -file env_build.xml -id RUNDIR -val (full/path/to/run/directory)
+./xmlchange -file env_build.xml -id DIN_LOC_ROOT-val (full/path/to/input/directoy)
+./xmlchange -file env_build.xml -id COMPILER -val (intel,ibm,pgi,pathscale,gnu,cray,lahey)
+./xmlchange -file env_build.xml -id EXEROOT -val (full/path/to/build/directory)
+./xmlchange -file env_build.xml -id MAX_TASKS_PER_NODE -val (we used 1 because we didn't want to use parallelization)
+```
+The content between () are your possible options. Next run ```./cesm_setup```. Once complete, you should see and be able to run ```./case_name.build``` in the case directory where case_name is the name of the case you set in the first step.
+
 
 ## PEcAn Installation
 
